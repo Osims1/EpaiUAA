@@ -12,21 +12,21 @@
     "mode": "none"
   },
   "304:22": {
-    "mode": "approved",
+    "mode": "all",
     "frequency": 3,
-    "updatedAt": "2025-11-04T15:57:51.970310Z",
+    "updatedAt": "2026-03-26T05:44:49.916232Z",
     "source": "local"
   },
   "304:23": {
-    "mode": "logout",
-    "frequency": 8,
-    "updatedAt": "2025-11-04T15:57:50.333501Z",
+    "mode": "approved",
+    "frequency": 3,
+    "updatedAt": "2026-03-26T05:44:50.447494Z",
     "source": "local"
   },
   "304:24": {
     "mode": "logout",
     "frequency": 3,
-    "updatedAt": "2025-11-04T15:57:50.880944Z",
+    "updatedAt": "2026-03-26T05:44:50.960812Z",
     "source": "local"
   },
   "295:16": {
@@ -51,6 +51,30 @@
     "mode": "none",
     "frequency": 0,
     "updatedAt": "2025-11-01T00:41:32.412502Z",
+    "source": "local"
+  },
+  "304:56": {
+    "mode": "logout",
+    "frequency": 5,
+    "updatedAt": "2026-03-26T05:44:51.523351Z",
+    "source": "local"
+  },
+  "304:112": {
+    "mode": "all",
+    "frequency": 5,
+    "updatedAt": "2026-03-26T05:44:52.071981Z",
+    "source": "local"
+  },
+  "304:113": {
+    "mode": "all",
+    "frequency": 5,
+    "updatedAt": "2026-03-26T05:44:52.614761Z",
+    "source": "local"
+  },
+  "304:118": {
+    "mode": "none",
+    "frequency": 5,
+    "updatedAt": "2026-03-26T05:44:53.132533Z",
     "source": "local"
   }
 }

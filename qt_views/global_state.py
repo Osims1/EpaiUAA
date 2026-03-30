@@ -22,7 +22,7 @@ class GlobalState:
     tracking_armed = False        # ¿Está armado para ejecutar?
     tracking_mode = ""            # "all" | "approved" | "none" | "logout"
     last_environment_id = None    # Último environmentID seleccionado en PLEView
-
+   
     @classmethod
     def set_profile(cls, profile):
         """

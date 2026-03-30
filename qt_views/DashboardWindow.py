@@ -39,8 +39,9 @@ class HistoryWorker(QThread):
 
 class DashboardWindow(QWidget):
     def __init__(self):
+        
         super().__init__()
-
+        
         self.setWindowTitle("Dashboard - EPA!")
         self.setGeometry(200, 100, 1280, 800)
         self.setMinimumSize(1024, 768)  # Minimum size to ensure usability
@@ -52,7 +53,11 @@ class DashboardWindow(QWidget):
         main_layout.setSpacing(0)
 
         # Header (barra superior)
-        self.header = Header(self.go_to_login)
+        self.header = Header(
+            self.go_to_login,
+            self.open_profile_window,
+            "Cambiar perfil de navegación" 
+        )
 
         # Sidebar (barra lateral)
         self.sidebar = Sidebar(self)

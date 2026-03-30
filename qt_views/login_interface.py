@@ -6,12 +6,16 @@ from services.api_service import login
 from PyQt5.QtCore import pyqtSignal
 import requests
 from config.config import resource_path
+from PyQt5.QtGui import QPixmap
+from PyQt5.QtWidgets import QWidget, QLabel, QHBoxLayout, QSizePolicy
+from PyQt5.QtGui import QPixmap, QPainter
+from PyQt5.QtCore import Qt
 
 class ModernDialog(QDialog):
-    """Modern styled dialog for better user experience"""
     
     def __init__(self, title, message, dialog_type="info", parent=None):
         super().__init__(parent)
+        
         self.setWindowTitle(title)
         self.setModal(True)
         self.setFixedSize(420, 280)
@@ -27,16 +31,17 @@ class ModernDialog(QDialog):
             QFrame {
                 background-color: white;
                 border-radius: 12px;
-                border: 1px solid #e0e0e0;
+                
             }
         """)
         
         layout = QVBoxLayout(main_container)
-        layout.setContentsMargins(30, 25, 30, 25)
-        layout.setSpacing(20)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(0)
         
         # Header with icon and title
         header_layout = QHBoxLayout()
+        header_layout.setContentsMargins(0, 0, 0, 0)
         
         # Icon based on dialog type
         icon_label = QLabel()
@@ -63,6 +68,7 @@ class ModernDialog(QDialog):
         
         # Title
         title_label = QLabel(title)
+        title_label.setAlignment(Qt.AlignCenter)
         title_label.setStyleSheet("""
             QLabel {
                 font-size: 18px;
@@ -74,10 +80,17 @@ class ModernDialog(QDialog):
         
         header_layout.addWidget(icon_label)
         header_layout.addWidget(title_label, 1)
-        header_layout.setAlignment(icon_label, Qt.AlignTop)
+        header_layout.addWidget(icon_label)
+        header_layout.setAlignment(Qt.AlignCenter)
+        
         
         # Message
-        message_label = QLabel(message)
+        message_label = QLabel()
+        message_label.setText(f"""
+            <div style="text-align: justify;">
+                {message}
+            </div>
+        """)
         message_label.setWordWrap(True)
         message_label.setStyleSheet("""
             QLabel {
@@ -95,21 +108,12 @@ class ModernDialog(QDialog):
         ok_button = QPushButton("Aceptar")
         ok_button.setStyleSheet("""
             QPushButton {
-                background-color: #5a155b;
-                color: white;
-                border: none;
-                border-radius: 6px;
-                padding: 12px 24px;
+                background-color: #5a155b; color: white; font-weight: bold; 
+                padding: 10px 20px; border: none; border-radius: 15px;
                 font-size: 14px;
-                font-weight: 600;
-                min-width: 80px;
             }
-            QPushButton:hover {
-                background-color: #481244;
-            }
-            QPushButton:pressed {
-                background-color: #3d0f38;
-            }
+            QPushButton:hover { background-color: #852168; }
+            QPushButton:pressed { background-color: #3d0f38; }
         """)
         ok_button.clicked.connect(self.accept)
         
@@ -148,132 +152,182 @@ class LoginWindow(QWidget):
         # Configuración principal de la ventana
         self.setWindowTitle("Login Interface")
         self.setGeometry(200, 100, 800, 600)
+        # Fondo con degradado 
+        self.setAutoFillBackground(True)  # importante
+        self.setStyleSheet("""
+            QWidget#rootWindow {
+                background: qlineargradient(
+                    x1:0, y1:0, x2:0, y2:1, 
+                    stop:0 #fff9f5, 
+                    stop:1 #dad4ec
+                );
+            }
+        """)
+        self.setObjectName("rootWindow")
+
         self.center_window()  
+        header = QWidget()
+        header.setFixedHeight(150)
+        header.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        header.setAttribute(Qt.WA_TranslucentBackground, True)
+        header.setStyleSheet("background: transparent;")
+       
+        # QLabel para el fondo
+        bg_label = QLabel(header)
+        pixmap = QPixmap(resource_path("assets/Encabezado.png"))
+        bg_label.setPixmap(pixmap)
+        bg_label.setScaledContents(True)  # Esto escala la imagen al tamaño del label
+        bg_label.resize(header.size())    # Inicialmente ocupa todo el header
+
+        # Layout para el header
+        header_layout = QHBoxLayout(header)
+        header_layout.setContentsMargins(0, 0, 0, 0)  # Márgenes internos
+        header_layout.setSpacing(0)
+        # LOGO 
+        logo_label = QLabel()
+        pixmap_logo = QPixmap(resource_path("assets/logo.png"))
+        pixmap_logo = pixmap_logo.scaled(260, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        logo_label.setAttribute(Qt.WA_TranslucentBackground, True)
+        logo_label.setPixmap(pixmap_logo)
+        header_layout.addWidget(logo_label)
+        header_layout.addStretch() 
+        
+        # Ajustar tamaño de bg_label y margen izquierdo dinámico
+        def resize_header(event):
+            width = header.width()
+            left_margin = int(width * 0.10)  # 5% del ancho del header
+            header_layout.setContentsMargins(left_margin, 0, 0, 0)
+            bg_label.resize(header.size())
+
+        header.resizeEvent = resize_header
 
         # Layout principal
-        main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(25, 20, 25, 20)
-        main_layout.setSpacing(20)
-
-        # Espacio superior vacío
-        main_layout.addSpacerItem(QSpacerItem(20, 120, QSizePolicy.Minimum, QSizePolicy.Expanding))
-
-        # Logo de la parte superior (imagen)
-        self.logo_label = QLabel()
-        self.logo_pixmap = QPixmap(resource_path("assets/logo.png"))
-        self.logo_label.setPixmap(self.logo_pixmap)
-        self.logo_label.setAlignment(Qt.AlignCenter)
-
-        # Subtítulo
-        self.subtitle_label = QLabel("PLE Active")
-        self.subtitle_label.setStyleSheet("font-size: 18px; font-weight: 600; color: #5a155b; margin-bottom: 10px;")
-        self.subtitle_label.setAccessibleName("subtitle")
-
-        # Colocación del logo y subtítulo
-        logo_layout = QVBoxLayout()
-        logo_layout.addWidget(self.logo_label)
-        logo_layout.addWidget(self.subtitle_label)
-        logo_layout.setAlignment(self.logo_label, Qt.AlignCenter)
-        logo_layout.setAlignment(self.subtitle_label, Qt.AlignCenter)
+        main_layout = QVBoxLayout(self)  
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
+        main_layout.addWidget(header)
+       
 
         # Formulario de inicio de sesión
         form_layout = QVBoxLayout()
-        form_layout.setSpacing(12)
+        form_layout.setSpacing(10)       # espacio entre campos
+        form_layout.setContentsMargins(0, 0, 0, 0)
 
-        # Campo de correo electrónico
-        email_label = QLabel("Correo")
-        email_label.setStyleSheet("font-size: 14px; font-weight: 500; color: #2c3e50; margin-bottom: 5px;")
-        self.email_input = QLineEdit()
-        self.email_input.setPlaceholderText("email@example.com")
-        self.email_input.setStyleSheet("""
-            QLineEdit {
-                padding: 12px 15px; border: 2px solid #ecf0f1; border-radius: 6px;
-                font-size: 14px; background-color: #ffffff;
-                selection-background-color: #3498db;
-            }
-            QLineEdit:focus { border-color: #3498db; background-color: #fbfcfd; }
-            QLineEdit:hover { border-color: #bdc3c7; }
+        # Título del formulario
+        self.subtitle_label = QLabel("PLE Active")
+        self.subtitle_label.setStyleSheet("""
+            font-size: 30px; 
+            font-weight: 600; 
+            color: #5a155b; 
+            margin-bottom: 15px;
         """)
+        self.subtitle_label.setAlignment(Qt.AlignCenter)
+        form_layout.addWidget(self.subtitle_label)
 
-        # Campo de contraseña
-        password_label = QLabel("Contraseña")
-        password_label.setStyleSheet("font-size: 14px; font-weight: 500; color: #2c3e50; margin-bottom: 5px;")
-        self.password_input = QLineEdit()
-        self.password_input.setPlaceholderText("Password")
-        self.password_input.setEchoMode(QLineEdit.Password)
-        self.password_input.setStyleSheet("""
-            QLineEdit {
-                padding: 12px 15px; border: 2px solid #ecf0f1; border-radius: 6px;
-                font-size: 14px; background-color: #ffffff;
-                selection-background-color: #3498db;
-            }
-            QLineEdit:focus { border-color: #3498db; background-color: #fbfcfd; }
-            QLineEdit:hover { border-color: #bdc3c7; }
-        """)
+        # Función para crear cada campo con label + input
+        def create_field(label_text, placeholder="", echo_mode=QLineEdit.Normal):
+            field_layout = QVBoxLayout()
+            field_layout.setSpacing(3)  # espacio pequeño entre label y input
+            
+            label = QLabel(label_text)
+            label.setStyleSheet("""
+                font-size: 18px; 
+                font-weight: 500; 
+                color: #5a155b;
+                margin: 0;
+            """)
+            
+            input_field = QLineEdit()
+            input_field.setPlaceholderText(placeholder)
+            input_field.setEchoMode(echo_mode)
+            input_field.setStyleSheet("""
+                QLineEdit {
+                    padding: 6px 10px;  /* padding reducido */
+                    border: 1px solid #5a155b; 
+                    border-radius: 6px;
+                    font-size: 14px; 
+                    background-color: #fff9f5;
+                    
+                }
+                QLineEdit:focus { border-color: #3498db; background-color: #fff9f5; }
+                QLineEdit:hover { border-color: #bdc3c7; }
+            """)
+            
+            field_layout.addWidget(label)
+            field_layout.addWidget(input_field)
+            
+            return field_layout, input_field
 
-        # Checkbox de recordar
+        # Campo Email
+        email_layout, self.email_input = create_field("Correo", "email@example.com")
+        form_layout.addLayout(email_layout)
+
+        # Campo Contraseña
+        password_layout, self.password_input = create_field("Contraseña", "Password", QLineEdit.Password)
+        form_layout.addLayout(password_layout)
+
+        # Checkbox "Recordarme"
         self.remember_checkbox = QCheckBox("Recordarme")
+        self.remember_checkbox.setStyleSheet("""
+            font-size: 14px; color: #5a155b; margin-top: 5px;
+        """)
+        form_layout.addWidget(self.remember_checkbox)
 
-        # Botón de acceso
+        # Botón de login
         login_button = QPushButton("Acceder")
         login_button.setStyleSheet("""
             QPushButton {
                 background-color: #5a155b; color: white; font-weight: bold; 
-                padding: 12px 20px; border: none; border-radius: 6px;
-                font-size: 14px; min-height: 20px;
+                padding: 10px 20px; border: none; border-radius: 15px;
+                font-size: 14px;
             }
-            QPushButton:hover { 
-                background-color: #481244; 
-            }
-            QPushButton:pressed { 
-                background-color: #3d0f38; 
-            }
-            QPushButton:disabled { 
-                background-color: #bdc3c7; 
-                color: #7f8c8d; 
-            }
+            QPushButton:hover { background-color: #852168; }
+            QPushButton:pressed { background-color: #3d0f38; }
         """)
         login_button.clicked.connect(self.handle_login)
-
-        # Texto de enlaces de recuperación y registro
-        register_label = QLabel("¿Eres nuevo? <a href='https://uninovadeplan.dev11.javali.pt/user/register' style='color: #0078d7; text-decoration: none;'>Accede a EPA!</a>")
-        forgot_label = QLabel("<u style='color: #0078d7;'>¿Olvidaste la contraseña?</u>")
-
-        # Establecer estilo para los textos
-        register_label.setOpenExternalLinks(True)  
-        register_label.setAlignment(Qt.AlignCenter)
-        register_label.setStyleSheet("margin-top: 20px; font-size: 14px;")
-        forgot_label.setAlignment(Qt.AlignCenter)
-        forgot_label.setStyleSheet("font-size: 14px;")
-
-        # Agregar componentes al layout de formulario
-        form_layout.addWidget(email_label)
-        form_layout.addWidget(self.email_input)
-        form_layout.addWidget(password_label)
-        form_layout.addWidget(self.password_input)
-        form_layout.addWidget(self.remember_checkbox)
         form_layout.addWidget(login_button)
+
+        # Links registro y recuperación
+        register_label = QLabel("¿Eres nuevo? <a href='https://uninovadeplan.dev11.javali.pt/user/register' style='color: #0078d7; text-decoration: none;'>Accede a EPA!</a>")
+        register_label.setOpenExternalLinks(True)
+        register_label.setAlignment(Qt.AlignCenter)
+        register_label.setStyleSheet("font-size: 14px; margin-top: 5px;")
         form_layout.addWidget(register_label)
+
+        forgot_label = QLabel("<u style='color: #0078d7;'>¿Olvidaste la contraseña?</u>")
+        forgot_label.setAlignment(Qt.AlignCenter)
+        forgot_label.setStyleSheet("font-size: 14px; margin-top: 0px;")
         form_layout.addWidget(forgot_label)
 
-        # Centrar el formulario en el centro de la ventana
+        # --- Centrar el formulario en la ventana ---
         form_widget = QWidget()
+        form_widget.setFixedSize(300, 350)  
         form_widget.setLayout(form_layout)
+        form_widget.setAttribute(Qt.WA_TranslucentBackground, True)
+        form_widget.setStyleSheet("background: transparent;")
+        form_container = QVBoxLayout()
+       
+        form_container.addWidget(form_widget, alignment=Qt.AlignHCenter)
+       
+
+        
+        main_layout.addLayout(form_container)
 
         # Contenedor del formulario
         form_container = QVBoxLayout()
-        form_container.addWidget(form_widget)
-        form_container.setContentsMargins(160, 20, 160, 20)
+        
+        form_container.addWidget(form_widget, alignment=Qt.AlignHCenter)  
+        form_container.addStretch()  # Espacio abajo
 
         # Agregar el logo y formulario al layout principal
-        main_layout.addLayout(logo_layout)
+        
         main_layout.addLayout(form_container)
 
         # Espacio inferior vacío
-        main_layout.addSpacerItem(QSpacerItem(20, 150, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        
 
         self.setLayout(main_layout)
-
+        
     def center_window(self):
         qr = self.frameGeometry()
         cp = QApplication.desktop().screen().rect().center()
@@ -302,7 +356,7 @@ class LoginWindow(QWidget):
             })
 
             data = respuesta.json()
-            print(data)
+            print("data",data)
 
             if respuesta.status_code == 200 and data.get("status") == True:
                 # Store user_id and user info in GlobalState
@@ -316,16 +370,19 @@ class LoginWindow(QWidget):
                 # Store user name from login (not Chrome profile)
                 user_name = profile.get("name") or profile.get("username") or profile.get("email") or "Usuario"
                 GlobalState.user_name = user_name
+                GlobalState.set_profile(profile)
+                
+                
                 print(f"[Login] Set GlobalState.user_name = {GlobalState.user_name}")
                 print(f"[Login] Profile data: {profile}")
 
-                dialog = ModernDialog("¡Bienvenido!", "Inicio de sesión exitoso. Redirigiendo al panel principal...", "success", self)
+                dialog = ModernDialog("¡Bienvenido!", "Inicio de sesión exitoso.", "success", self)
                 dialog.exec_()
                 #self.login_success.emit()
                 self.open_dashboard()
 
             else:
-                error_msg = data.get("error", "Credenciales incorrectas. Por favor, verifica tu email y contraseña.")
+                error_msg = data.get("error")
                 dialog = ModernDialog("Error de Autenticación", error_msg, "error", self)
                 dialog.exec_()
 
